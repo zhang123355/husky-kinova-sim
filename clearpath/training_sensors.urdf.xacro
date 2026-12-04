@@ -1,0 +1,35 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:if value="$(arg is_sim)">
+    <gazebo reference="base_link">
+      <sensor name="training_lidar" type="gpu_lidar">
+        <pose>0.40 0 0.30 0 0 0</pose>
+        <topic>/husky_training/scan</topic>
+        <always_on>true</always_on>
+        <update_rate>10</update_rate>
+        <lidar>
+          <scan><horizontal><samples>360</samples><resolution>1</resolution><min_angle>-${pi}</min_angle><max_angle>${pi}</max_angle></horizontal></scan>
+          <range><min>0.12</min><max>10.0</max><resolution>0.01</resolution></range>
+        </lidar>
+      </sensor>
+    </gazebo>
+    <joint name="training_lidar_mount" type="fixed">
+      <parent link="base_link"/><child link="training_lidar"/>
+      <origin xyz="0.40 0 0.30" rpy="0 0 0"/>
+    </joint>
+    <link name="training_lidar">
+      <!-- The GPU lidar also sees visuals. Keep the housing below its horizontal scan plane. -->
+      <visual name="lidar_housing">
+        <origin xyz="0 0 -0.028"/>
+        <geometry><cylinder radius="0.052" length="0.044"/></geometry>
+        <material name="training_lidar_case"><color rgba="0.16 0.19 0.22 1"/></material>
+      </visual>
+      <visual name="lidar_scan_band">
+        <origin xyz="0 0 -0.008"/>
+        <geometry><cylinder radius="0.053" length="0.008"/></geometry>
+        <material name="training_lidar_blue"><color rgba="0.07 0.55 0.76 1"/></material>
+      </visual>
+    </link>
+    <xacro:include filename="room_grasp_camera.urdf.xacro"/>
+  </xacro:if>
+</robot>

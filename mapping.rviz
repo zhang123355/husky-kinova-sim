@@ -1,0 +1,75 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+Visualization Manager:
+  Class: ""
+  Displays:
+    - Class: rviz_default_plugins/Grid
+      Name: Ground grid
+      Enabled: true
+      Cell Size: 0.5
+      Plane Cell Count: 30
+      Alpha: 0.32
+      Reference Frame: <Fixed Frame>
+    - Class: rviz_default_plugins/Map
+      Name: SLAM occupancy map
+      Enabled: true
+      Alpha: 0.65
+      Topic:
+        Value: /map
+        Reliability Policy: Reliable
+        Durability Policy: Transient Local
+        History Policy: Keep Last
+        Depth: 1
+    - Class: rviz_default_plugins/LaserScan
+      Name: 2D laser scan
+      Enabled: true
+      Topic:
+        Value: /husky_mapping/scan
+        Reliability Policy: Best Effort
+        Durability Policy: Volatile
+        Depth: 5
+      Style: Points
+      Size (Pixels): 3
+      Color Transformer: FlatColor
+      Color: 247; 123; 42
+      Decay Time: 0
+      Use Fixed Frame: true
+    - Class: rviz_default_plugins/PointCloud2
+      Name: Live depth cloud
+      Enabled: true
+      Topic:
+        Value: /husky_mapping/depth_points
+        Reliability Policy: Best Effort
+        Durability Policy: Volatile
+        Depth: 5
+      Style: Points
+      Size (Pixels): 2
+      Color Transformer: AxisColor
+      Axis: Z
+      Use Fixed Frame: true
+      Decay Time: 0
+    - Class: rviz_default_plugins/TF
+      Name: Sensor frames
+      Enabled: false
+  Enabled: true
+  Global Options:
+    Background Color: 33; 37; 44
+    Fixed Frame: learning_map
+    Frame Rate: 30
+  Tools:
+    - Class: rviz_default_plugins/Interact
+    - Class: rviz_default_plugins/MoveCamera
+    - Class: rviz_default_plugins/Select
+    - Class: rviz_default_plugins/Measure
+  Views:
+    Current:
+      Class: rviz_default_plugins/Orbit
+      Distance: 7
+      Pitch: 0.65
+      Yaw: 0.8
+      Target Frame: <Fixed Frame>
+      Focal Point: {X: 1.0, Y: 0.0, Z: 0.0}
+Window Geometry:
+  Width: 1280
+  Height: 800

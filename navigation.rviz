@@ -1,0 +1,55 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+  - Class: nav2_rviz_plugins/Navigation 2
+    Name: Navigation 2
+Visualization Manager:
+  Class: ""
+  Displays:
+    - Class: rviz_default_plugins/Map
+      Name: Saved occupancy map
+      Enabled: true
+      Alpha: 0.9
+      Topic: {Value: /map, Reliability Policy: Reliable, Durability Policy: Transient Local, Depth: 1}
+    - Class: rviz_default_plugins/LaserScan
+      Name: Laser scan
+      Enabled: true
+      Topic: {Value: /husky_mapping/scan, Reliability Policy: Best Effort, Depth: 5}
+      Style: Points
+      Size (Pixels): 3
+      Color Transformer: FlatColor
+      Color: 238; 125; 45
+    - Class: rviz_default_plugins/Path
+      Name: Global path
+      Enabled: true
+      Topic: {Value: /plan, Reliability Policy: Reliable, Depth: 5}
+      Color: 70; 203; 135
+      Line Style: Lines
+    - Class: rviz_default_plugins/PoseWithCovariance
+      Name: AMCL pose
+      Enabled: true
+      Topic: {Value: /amcl_pose, Reliability Policy: Best Effort, Depth: 5}
+      Shape: Arrow
+      Color: 75; 125; 225
+  Enabled: true
+  Global Options:
+    Background Color: 40; 44; 50
+    Fixed Frame: learning_map
+    Frame Rate: 30
+  Tools:
+    - Class: rviz_default_plugins/Interact
+    - Class: rviz_default_plugins/MoveCamera
+    - Class: rviz_default_plugins/Select
+    - Class: rviz_default_plugins/SetInitialPose
+      Topic: /initialpose
+    - Class: nav2_rviz_plugins/GoalTool
+  Views:
+    Current:
+      Class: rviz_default_plugins/TopDownOrtho
+      Scale: 95
+      Target Frame: <Fixed Frame>
+      X: 2.0
+      Y: 0.6
+Window Geometry:
+  Width: 1280
+  Height: 800

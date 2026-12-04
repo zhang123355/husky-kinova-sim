@@ -1,0 +1,320 @@
+<?xml version="1.0"?>
+<sdf version="1.8">
+  <world name="husky_training">
+    <physics name="training" type="ignored">
+      <max_step_size>0.003</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+    <plugin filename="ignition-gazebo-physics-system" name="ignition::gazebo::systems::Physics"/>
+    <plugin filename="ignition-gazebo-user-commands-system" name="ignition::gazebo::systems::UserCommands"/>
+    <plugin filename="ignition-gazebo-scene-broadcaster-system" name="ignition::gazebo::systems::SceneBroadcaster"/>
+    <plugin filename="ignition-gazebo-sensors-system" name="ignition::gazebo::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+    <plugin filename="ignition-gazebo-imu-system" name="ignition::gazebo::systems::Imu"/>
+    <plugin filename="ignition-gazebo-navsat-system" name="ignition::gazebo::systems::NavSat"/>
+    <plugin filename="ignition-gazebo-contact-system" name="ignition::gazebo::systems::Contact"/>
+
+    <light name="sun" type="directional">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 10 0 0 0</pose>
+      <diffuse>0.85 0.85 0.85 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <direction>-0.4 0.15 -0.9</direction>
+    </light>
+    <model name="ground">
+      <static>true</static>
+      <link name="floor">
+        <collision name="floor_collision">
+          <geometry><plane><normal>0 0 1</normal><size>50 50</size></plane></geometry>
+        </collision>
+        <visual name="floor_visual">
+          <geometry><plane><normal>0 0 1</normal><size>50 50</size></plane></geometry>
+          <material><ambient>0.62 0.65 0.68 1</ambient><diffuse>0.62 0.65 0.68 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="aisle_barrier">
+      <static>true</static>
+      <pose>-1.12 0 0.225 0 0 0</pose>
+      <link name="barrier">
+        <collision name="barrier"><geometry><box><size>0.25 0.70 0.45</size></box></geometry></collision>
+        <visual name="barrier_visual"><geometry><box><size>0.25 0.70 0.45</size></box></geometry>
+          <material><diffuse>0.88 0.41 0.12 1</diffuse></material>
+        </visual>
+        <visual name="tag_8_white">
+          <pose>0.0000000 0.0000000 0.2264000 0.0000000 0.0000000 0.0000000</pose>
+          <geometry><box><size>0.18200 0.18200 0.0008</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>0.55 0.55 0.55 1</emissive></material>
+          <cast_shadows>false</cast_shadows>
+        </visual>
+        <visual name="tag_8_black">
+          <pose>0 0 0.227 0 0 0</pose>
+          <geometry><mesh><uri>markers/tag_8.obj</uri><scale>0.14 0.14 1</scale></mesh></geometry>
+          <material><ambient>0.015 0.015 0.015 1</ambient><diffuse>0.015 0.015 0.015 1</diffuse></material>
+          <cast_shadows>false</cast_shadows>
+        </visual>
+      </link>
+    </model>
+    <model name="workbench">
+      <static>true</static>
+      <pose>0.795 0.08 0.55 0 0 0</pose>
+      <link name="table">
+        <collision name="top"><geometry><box><size>0.53 0.74 0.05</size></box></geometry></collision>
+        <visual name="top_visual"><geometry><box><size>0.53 0.74 0.05</size></box></geometry>
+          <material><diffuse>0.38 0.44 0.50 1</diffuse></material>
+        </visual>
+        <collision name="legs"><pose>0.06 0 -0.295 0 0 0</pose><geometry><box><size>0.34 0.60 0.51</size></box></geometry></collision>
+        <visual name="legs_visual"><pose>0.06 0 -0.295 0 0 0</pose><geometry><box><size>0.34 0.60 0.51</size></box></geometry>
+          <material><diffuse>0.23 0.28 0.32 1</diffuse></material>
+        </visual>
+        <visual name="tag_0_white">
+          <pose>-0.2654000 0.1200000 -0.0740000 0.0000000 -1.5707963 0.0000000</pose>
+          <geometry><box><size>0.19500 0.19500 0.0008</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>0.55 0.55 0.55 1</emissive></material>
+          <cast_shadows>false</cast_shadows>
+        </visual>
+        <visual name="tag_0_black">
+          <pose>-0.266 0.12 -0.074 0 -1.5707963 0</pose>
+          <geometry><mesh><uri>markers/tag_0.obj</uri><scale>0.15 0.15 1</scale></mesh></geometry>
+          <material><ambient>0.015 0.015 0.015 1</ambient><diffuse>0.015 0.015 0.015 1</diffuse></material>
+          <cast_shadows>false</cast_shadows>
+        </visual>
+        <visual name="tag_9_white">
+          <pose>0.0850000 -0.0150000 0.0264000 0.0000000 0.0000000 0.0000000</pose>
+          <geometry><box><size>0.13000 0.13000 0.0008</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>0.55 0.55 0.55 1</emissive></material>
+          <cast_shadows>false</cast_shadows>
+        </visual>
+        <visual name="tag_9_black">
+          <pose>0.085 -0.015 0.027 0 0 0</pose>
+          <geometry><mesh><uri>markers/tag_9.obj</uri><scale>0.1 0.1 1</scale></mesh></geometry>
+          <material><ambient>0.015 0.015 0.015 1</ambient><diffuse>0.015 0.015 0.015 1</diffuse></material>
+          <cast_shadows>false</cast_shadows>
+        </visual>
+      </link>
+    </model>
+    <model name="carton_support">
+      <static>true</static>
+      <pose>0.63 0.10 0.600 0 0 0</pose>
+      <link name="pedestal">
+        <collision name="support"><geometry><box><size>0.026 0.022 0.050</size></box></geometry></collision>
+        <visual name="support_visual"><geometry><box><size>0.026 0.022 0.050</size></box></geometry>
+          <material><diffuse>0.18 0.35 0.6 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="pick_carton">
+      <pose>0.63 0.10 0.651 0 0 0</pose>
+      <link name="carton">
+        <inertial>
+          <mass>0.035</mass>
+          <inertia><ixx>0.0000135</ixx><iyy>0.0000140</iyy><izz>0.0000129</izz></inertia>
+        </inertial>
+        <collision name="box">
+          <geometry><box><size>0.048 0.046 0.050</size></box></geometry>
+          <!-- 绿箱与橡胶指垫的仿真摩擦，避免小块在离开窄支座时翻转。 -->
+          <surface><friction><ode><mu>6.0</mu><mu2>6.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name="box_visual"><geometry><box><size>0.048 0.046 0.050</size></box></geometry>
+          <material><ambient>0.12 0.62 0.28 1</ambient><diffuse>0.12 0.79 0.34 1</diffuse></material>
+        </visual>
+        <sensor name="carton_contact" type="contact">
+          <contact><collision>box</collision><topic>/husky_pick/carton_contacts</topic></contact>
+        </sensor>
+        <visual name="tag_4_white">
+          <pose>0.0000000 0.0000000 0.0254000 0.0000000 0.0000000 0.0000000</pose>
+          <geometry><box><size>0.04485 0.04485 0.0008</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>0.55 0.55 0.55 1</emissive></material>
+          <cast_shadows>false</cast_shadows>
+        </visual>
+        <visual name="tag_4_black">
+          <pose>0 0 0.026 0 0 0</pose>
+          <geometry><mesh><uri>markers/tag_4.obj</uri><scale>0.039 0.039 1</scale></mesh></geometry>
+          <material><ambient>0.015 0.015 0.015 1</ambient><diffuse>0.015 0.015 0.015 1</diffuse></material>
+          <cast_shadows>false</cast_shadows>
+        </visual>
+      </link>
+    </model>
+    <model name="yellow_carton">
+      <pose>0.67 -0.075 0.620 0 0 0</pose>
+      <link name="box">
+        <inertial><mass>0.045</mass><inertia><ixx>0.00003831</ixx><iyy>0.00005438</iyy><izz>0.00003194</izz></inertia></inertial>
+        <collision name="box">
+          <geometry><box><size>0.080 0.046 0.090</size></box></geometry>
+          <surface><friction><ode><mu>3.0</mu><mu2>3.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name="box_visual"><geometry><box><size>0.080 0.046 0.090</size></box></geometry>
+          <material><diffuse>0.9 0.59 0.13 1</diffuse></material>
+        </visual>
+        <sensor name="yellow_contact" type="contact">
+          <contact><collision>box</collision><topic>/husky_pick/yellow_contacts</topic></contact>
+        </sensor>
+        <visual name="tag_5_white">
+          <pose>0.0000000 0.0000000 0.0454000 0.0000000 0.0000000 0.0000000</pose>
+          <geometry><box><size>0.04485 0.04485 0.0008</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>0.55 0.55 0.55 1</emissive></material>
+          <cast_shadows>false</cast_shadows>
+        </visual>
+        <visual name="tag_5_black">
+          <pose>0 0 0.046 0 0 0</pose>
+          <geometry><mesh><uri>markers/tag_5.obj</uri><scale>0.039 0.039 1</scale></mesh></geometry>
+          <material><ambient>0.015 0.015 0.015 1</ambient><diffuse>0.015 0.015 0.015 1</diffuse></material>
+          <cast_shadows>false</cast_shadows>
+        </visual>
+      </link>
+    </model>
+    <model name="workbench_divider">
+      <static>true</static>
+      <pose>0.745 0.255 0.685 0 0 0</pose>
+      <link name="divider">
+        <collision name="divider"><geometry><box><size>0.39 0.024 0.22</size></box></geometry></collision>
+        <visual name="divider_visual"><geometry><box><size>0.39 0.024 0.22</size></box></geometry>
+          <material><diffuse>0.24 0.44 0.64 1</diffuse></material>
+        </visual>
+        <visual name="tag_6_white">
+          <pose>-0.1954000 0.0000000 0.0290000 0.0000000 -1.5707963 0.0000000</pose>
+          <geometry><box><size>0.09750 0.09750 0.0008</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>0.55 0.55 0.55 1</emissive></material>
+          <cast_shadows>false</cast_shadows>
+        </visual>
+        <visual name="tag_6_black">
+          <pose>-0.196 0 0.029 0 -1.5707963 0</pose>
+          <geometry><mesh><uri>markers/tag_6.obj</uri><scale>0.075 0.075 1</scale></mesh></geometry>
+          <material><ambient>0.015 0.015 0.015 1</ambient><diffuse>0.015 0.015 0.015 1</diffuse></material>
+          <cast_shadows>false</cast_shadows>
+        </visual>
+      </link>
+    </model>
+    <model name="supply_bin">
+      <static>true</static>
+      <pose>0.775 0.353 0.636 0 0 0</pose>
+      <link name="bin">
+        <collision name="bin"><geometry><box><size>0.21 0.12 0.122</size></box></geometry></collision>
+        <visual name="bin_visual"><geometry><box><size>0.21 0.12 0.122</size></box></geometry>
+          <material><diffuse>0.72 0.32 0.20 1</diffuse></material>
+        </visual>
+        <visual name="tag_7_white">
+          <pose>0.0000000 0.0000000 0.0614000 0.0000000 0.0000000 0.0000000</pose>
+          <geometry><box><size>0.11700 0.11700 0.0008</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>0.55 0.55 0.55 1</emissive></material>
+          <cast_shadows>false</cast_shadows>
+        </visual>
+        <visual name="tag_7_black">
+          <pose>0 0 0.062 0 0 0</pose>
+          <geometry><mesh><uri>markers/tag_7.obj</uri><scale>0.09 0.09 1</scale></mesh></geometry>
+          <material><ambient>0.015 0.015 0.015 1</ambient><diffuse>0.015 0.015 0.015 1</diffuse></material>
+          <cast_shadows>false</cast_shadows>
+        </visual>
+        <!-- A second bin marker above the divider, facing the pickup aisle. -->
+        <visual name="bin_tag_mount">
+          <pose>0.092 0 0.150 0 0 0</pose>
+          <geometry><box><size>0.012 0.025 0.188</size></box></geometry>
+          <material><diffuse>0.37 0.39 0.41 1</diffuse></material>
+          <cast_shadows>false</cast_shadows>
+        </visual>
+        <visual name="tag_11_white">
+          <pose>0.0806 0 0.242 0 -1.5707963 0</pose>
+          <geometry><box><size>0.13650 0.13650 0.0008</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>0.55 0.55 0.55 1</emissive></material>
+          <cast_shadows>false</cast_shadows>
+        </visual>
+        <visual name="tag_11_black">
+          <pose>0.080 0 0.242 0 -1.5707963 0</pose>
+          <geometry><mesh><uri>markers/tag_11.obj</uri><scale>0.105 0.105 1</scale></mesh></geometry>
+          <material><ambient>0.015 0.015 0.015 1</ambient><diffuse>0.015 0.015 0.015 1</diffuse></material>
+          <cast_shadows>false</cast_shadows>
+        </visual>
+      </link>
+    </model>
+    <model name="placement_table">
+      <static>true</static>
+      <pose>0.600 -0.410 0.575 0 0 0</pose>
+      <link name="receiving_table">
+        <collision name="legs"><pose>0.043 0 -0.2975 0 0 0</pose><geometry><box><size>0.18 0.20 0.555</size></box></geometry></collision>
+        <visual name="legs_visual"><pose>0.043 0 -0.2975 0 0 0</pose><geometry><box><size>0.18 0.20 0.555</size></box></geometry><material><diffuse>0.20 0.32 0.34 1</diffuse></material></visual>
+        <collision name="pocket_floor"><pose>0 0 -0.010 0 0 0</pose><geometry><box><size>0.08 0.08 0.02</size></box></geometry></collision>
+        <visual name="pocket_floor_visual"><pose>0 0 -0.010 0 0 0</pose><geometry><box><size>0.08 0.08 0.02</size></box></geometry><material><diffuse>0.12 0.19 0.21 1</diffuse></material></visual>
+        <collision name="rim_front"><pose>-0.051 0 -0.0035 0 0 0</pose><geometry><box><size>0.022 0.224 0.043</size></box></geometry></collision>
+        <visual name="rim_front_visual"><pose>-0.051 0 -0.0035 0 0 0</pose><geometry><box><size>0.022 0.224 0.043</size></box></geometry><material><diffuse>0.26 0.65 0.68 1</diffuse></material></visual>
+        <collision name="rim_back"><pose>0.064 0 -0.0035 0 0 0</pose><geometry><box><size>0.048 0.224 0.043</size></box></geometry></collision>
+        <visual name="rim_back_visual"><pose>0.064 0 -0.0035 0 0 0</pose><geometry><box><size>0.048 0.224 0.043</size></box></geometry><material><diffuse>0.26 0.65 0.68 1</diffuse></material></visual>
+        <collision name="rim_left"><pose>0 0.076 -0.0035 0 0 0</pose><geometry><box><size>0.08 0.072 0.043</size></box></geometry></collision>
+        <visual name="rim_left_visual"><pose>0 0.076 -0.0035 0 0 0</pose><geometry><box><size>0.08 0.072 0.043</size></box></geometry><material><diffuse>0.26 0.65 0.68 1</diffuse></material></visual>
+        <collision name="rim_right"><pose>0 -0.076 -0.0035 0 0 0</pose><geometry><box><size>0.08 0.072 0.043</size></box></geometry></collision>
+        <visual name="rim_right_visual"><pose>0 -0.076 -0.0035 0 0 0</pose><geometry><box><size>0.08 0.072 0.043</size></box></geometry><material><diffuse>0.26 0.65 0.68 1</diffuse></material></visual>
+        <visual name="tag_1_white">
+          <pose>-0.0624000 0.0000000 -0.1380000 0.0000000 -1.5707963 0.0000000</pose>
+          <geometry><box><size>0.18200 0.18200 0.0008</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>0.55 0.55 0.55 1</emissive></material>
+          <cast_shadows>false</cast_shadows>
+        </visual>
+        <visual name="tag_1_black">
+          <pose>-0.063 0 -0.138 0 -1.5707963 0</pose>
+          <geometry><mesh><uri>markers/tag_1.obj</uri><scale>0.14 0.14 1</scale></mesh></geometry>
+          <material><ambient>0.015 0.015 0.015 1</ambient><diffuse>0.015 0.015 0.015 1</diffuse></material>
+          <cast_shadows>false</cast_shadows>
+        </visual>
+        <visual name="tag_10_white">
+          <pose>0.0250000 -0.0750000 0.0184000 0.0000000 0.0000000 0.0000000</pose>
+          <geometry><box><size>0.06500 0.06500 0.0008</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>0.55 0.55 0.55 1</emissive></material>
+          <cast_shadows>false</cast_shadows>
+        </visual>
+        <visual name="tag_10_black">
+          <pose>0.025 -0.075 0.019 0 0 0</pose>
+          <geometry><mesh><uri>markers/tag_10.obj</uri><scale>0.05 0.05 1</scale></mesh></geometry>
+          <material><ambient>0.015 0.015 0.015 1</ambient><diffuse>0.015 0.015 0.015 1</diffuse></material>
+          <cast_shadows>false</cast_shadows>
+        </visual>
+      </link>
+    </model>
+    <model name="rack">
+      <static>true</static>
+      <pose>1.11 0.08 0.0 0 0 0</pose>
+      <link name="rack">
+        <collision name="post_left"><pose>0 0.42 0.65 0 0 0</pose><geometry><box><size>0.05 0.05 1.3</size></box></geometry></collision>
+        <collision name="post_right"><pose>0 -0.42 0.65 0 0 0</pose><geometry><box><size>0.05 0.05 1.3</size></box></geometry></collision>
+        <collision name="upper_shelf"><pose>0.13 0 1.09 0 0 0</pose><geometry><box><size>0.29 0.89 0.05</size></box></geometry></collision>
+        <collision name="middle_shelf"><pose>0.13 0 0.725 0 0 0</pose><geometry><box><size>0.29 0.89 0.05</size></box></geometry></collision>
+        <visual name="post_left_visual"><pose>0 0.42 0.65 0 0 0</pose><geometry><box><size>0.05 0.05 1.3</size></box></geometry>
+          <material><diffuse>0.25 0.34 0.43 1</diffuse></material>
+        </visual>
+        <visual name="post_right_visual"><pose>0 -0.42 0.65 0 0 0</pose><geometry><box><size>0.05 0.05 1.3</size></box></geometry>
+          <material><diffuse>0.25 0.34 0.43 1</diffuse></material>
+        </visual>
+        <visual name="upper_shelf_visual"><pose>0.13 0 1.09 0 0 0</pose><geometry><box><size>0.29 0.89 0.05</size></box></geometry>
+          <material><diffuse>0.48 0.53 0.58 1</diffuse></material>
+        </visual>
+        <visual name="middle_shelf_visual"><pose>0.13 0 0.725 0 0 0</pose><geometry><box><size>0.29 0.89 0.05</size></box></geometry>
+          <material><diffuse>0.48 0.53 0.58 1</diffuse></material>
+        </visual>
+        <visual name="tag_2_white">
+          <pose>-0.0154000 0.0700000 0.9500000 0.0000000 -1.5707963 0.0000000</pose>
+          <geometry><box><size>0.22100 0.22100 0.0008</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>0.55 0.55 0.55 1</emissive></material>
+          <cast_shadows>false</cast_shadows>
+        </visual>
+        <visual name="tag_2_black">
+          <pose>-0.016 0.07 0.950 0 -1.5707963 0</pose>
+          <geometry><mesh><uri>markers/tag_2.obj</uri><scale>0.17 0.17 1</scale></mesh></geometry>
+          <material><ambient>0.015 0.015 0.015 1</ambient><diffuse>0.015 0.015 0.015 1</diffuse></material>
+          <cast_shadows>false</cast_shadows>
+        </visual>
+        <visual name="tag_3_white">
+          <pose>0.2764000 0.0700000 0.9500000 0.0000000 1.5707963 0.0000000</pose>
+          <geometry><box><size>0.22100 0.22100 0.0008</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>0.55 0.55 0.55 1</emissive></material>
+          <cast_shadows>false</cast_shadows>
+        </visual>
+        <visual name="tag_3_black">
+          <pose>0.277 0.07 0.950 0 1.5707963 0</pose>
+          <geometry><mesh><uri>markers/tag_3.obj</uri><scale>0.17 0.17 1</scale></mesh></geometry>
+          <material><ambient>0.015 0.015 0.015 1</ambient><diffuse>0.015 0.015 0.015 1</diffuse></material>
+          <cast_shadows>false</cast_shadows>
+        </visual>
+      </link>
+    </model>
+  </world>
+</sdf>

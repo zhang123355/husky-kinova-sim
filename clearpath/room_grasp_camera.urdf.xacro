@@ -1,0 +1,77 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <!-- 官方 CAD 的表面统一为灰色；补齐真实机身的黑色前面板和镜头玻璃。 -->
+  <xacro:macro name="d435_lens" params="name y radius rgba">
+    <visual name="${name}_bezel"><origin xyz="0.0049 ${y} 0" rpy="0 ${pi/2} 0"/>
+      <geometry><cylinder radius="${radius+0.001}" length="0.0008"/></geometry>
+      <material name="${name}_rim"><color rgba="0.22 0.25 0.28 1"/></material></visual>
+    <visual name="${name}_glass"><origin xyz="0.0054 ${y} 0" rpy="0 ${pi/2} 0"/>
+      <geometry><cylinder radius="${radius}" length="0.0004"/></geometry>
+      <material name="${name}_glass_material"><color rgba="${rgba}"/></material></visual>
+  </xacro:macro>
+  <!-- 近场抓取相机安装在末端上方，避开两指闭合与物块进给通道。 -->
+  <joint name="room_wrist_camera_mount" type="fixed">
+    <parent link="arm_0_end_effector_link"/><child link="room_wrist_camera"/>
+    <origin xyz="-0.110 0 0.005" rpy="0 -1.12 0"/>
+  </joint>
+  <gazebo reference="room_wrist_camera_mount"><preserveFixedJoint>true</preserveFixedJoint></gazebo>
+  <link name="room_wrist_camera">
+    <inertial><mass value="0.075"/><inertia ixx="0.00002" iyy="0.00002" izz="0.00002" ixy="0" ixz="0" iyz="0"/></inertial>
+    <!-- RealSense 官方 D435 网格与官方 URDF 中相同的坐标变换。 -->
+    <visual name="official_d435">
+      <origin xyz="0.0043 -0.0175 0" rpy="${pi/2} 0 ${pi/2}"/>
+      <geometry><mesh filename="file://${xacro.abs_filename('meshes/realsense/d435.dae')}"/></geometry>
+    </visual>
+    <visual name="d435_front_panel"><origin xyz="0.0044 -0.0175 0"/>
+      <geometry><box size="0.001 0.063 0.021"/></geometry>
+      <material name="d435_front_black"><color rgba="0.025 0.035 0.045 1"/></material></visual>
+    <visual name="d435_panel_left_end"><origin xyz="0.0044 -0.049 0" rpy="0 ${pi/2} 0"/>
+      <geometry><cylinder radius="0.0105" length="0.001"/></geometry>
+      <material name="d435_front_black"/></visual>
+    <visual name="d435_panel_right_end"><origin xyz="0.0044 0.014 0" rpy="0 ${pi/2} 0"/>
+      <geometry><cylinder radius="0.0105" length="0.001"/></geometry>
+      <material name="d435_front_black"/></visual>
+    <xacro:d435_lens name="d435_ir_left" y="-0.0502" radius="0.0046" rgba="0.07 0.13 0.18 1"/>
+    <xacro:d435_lens name="d435_projector" y="-0.0148" radius="0.0052" rgba="0.08 0.085 0.10 1"/>
+    <xacro:d435_lens name="d435_ir_right" y="-0.0002" radius="0.0046" rgba="0.07 0.13 0.18 1"/>
+    <xacro:d435_lens name="d435_rgb" y="0.0150" radius="0.0037" rgba="0.06 0.19 0.26 1"/>
+    <collision name="d435_body"><origin xyz="-0.0075 -0.0175 0"/>
+      <geometry><box size="0.027 0.090 0.025"/></geometry></collision>
+  </link>
+  <joint name="room_camera_bracket_mount" type="fixed">
+    <parent link="arm_0_end_effector_link"/><child link="room_camera_bracket"/>
+  </joint>
+  <link name="room_camera_bracket">
+    <inertial><mass value="0.012"/><inertia ixx="0.00001" iyy="0.00001" izz="0.00001" ixy="0" ixz="0" iyz="0"/></inertial>
+    <visual name="wrist_mount_plate"><origin xyz="-0.037 0 0.025"/>
+      <geometry><box size="0.006 0.046 0.030"/></geometry>
+      <material name="camera_mount_anodized"><color rgba="0.14 0.16 0.18 1"/></material></visual>
+    <visual name="wrist_camera_brace"><origin xyz="-0.074 0 0.020"/>
+      <geometry><box size="0.074 0.014 0.006"/></geometry>
+      <material name="camera_mount_anodized"/></visual>
+    <visual name="mount_bolt_left"><origin xyz="-0.041 -0.016 0.025" rpy="0 ${pi/2} 0"/>
+      <geometry><cylinder radius="0.003" length="0.003"/></geometry>
+      <material name="camera_mount_bolt"><color rgba="0.55 0.58 0.62 1"/></material></visual>
+    <visual name="mount_bolt_right"><origin xyz="-0.041 0.016 0.025" rpy="0 ${pi/2} 0"/>
+      <geometry><cylinder radius="0.003" length="0.003"/></geometry>
+      <material name="camera_mount_bolt"/></visual>
+    <collision><origin xyz="-0.072 0 0.025"/>
+      <geometry><box size="0.076 0.046 0.030"/></geometry></collision>
+  </link>
+  <joint name="training_optical_mount" type="fixed">
+    <parent link="room_wrist_camera"/><child link="training_rgbd_optical"/>
+    <origin xyz="0.010 0 0" rpy="${-pi/2} 0 ${-pi/2}"/>
+  </joint>
+  <link name="training_rgbd_optical"/>
+  <gazebo reference="room_wrist_camera">
+    <sensor name="room_wrist_rgbd" type="rgbd_camera">
+      <!-- 理想成像原点放在玻璃前方，避免将不透明 CAD 外壳渲染进自身画面。 -->
+      <pose>0.010 0 0 0 0 0</pose>
+      <topic>/husky_training/rgbd</topic><always_on>true</always_on><update_rate>15</update_rate>
+      <camera><horizontal_fov>1.65</horizontal_fov>
+        <image><width>640</width><height>480</height><format>R8G8B8</format></image>
+        <clip><near>0.05</near><far>8.0</far></clip>
+      </camera>
+    </sensor>
+  </gazebo>
+</robot>

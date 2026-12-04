@@ -1,0 +1,103 @@
+amcl:
+  ros__parameters:
+    global_frame_id: learning_map
+    odom_frame_id: learning_odom
+    base_frame_id: learning_base
+    scan_topic: /husky_mapping/scan
+    laser_max_range: 8.0
+    update_min_d: 0.08
+    update_min_a: 0.10
+    set_initial_pose: false
+
+bt_navigator:
+  ros__parameters:
+    global_frame: learning_map
+    robot_base_frame: learning_base
+    odom_topic: /a200_0000/platform/odom
+
+controller_server:
+  ros__parameters:
+    controller_frequency: 15.0
+    progress_checker:
+      required_movement_radius: 0.08
+      movement_time_allowance: 12.0
+    general_goal_checker:
+      xy_goal_tolerance: 0.15
+      yaw_goal_tolerance: 0.22
+    FollowPath:
+      min_vel_x: -0.10
+      max_vel_x: 0.22
+      max_speed_xy: 0.22
+      max_vel_theta: 0.55
+      acc_lim_x: 0.5
+      decel_lim_x: -0.5
+      acc_lim_theta: 0.8
+      decel_lim_theta: -0.8
+      trans_stopped_velocity: 0.03
+      xy_goal_tolerance: 0.15
+      critics: [RotateToGoal, Oscillation, ObstacleFootprint, GoalAlign, PathAlign, PathDist, GoalDist]
+      ObstacleFootprint.scale: 0.03
+
+local_costmap:
+  local_costmap:
+    ros__parameters:
+      global_frame: learning_odom
+      robot_base_frame: learning_base
+      footprint: '[[0.52, 0.38], [0.52, -0.38], [-0.52, -0.38], [-0.52, 0.38]]'
+      footprint_padding: 0.02
+      width: 4
+      height: 4
+      plugins: [obstacle_layer, inflation_layer]
+      obstacle_layer:
+        plugin: 'nav2_costmap_2d::ObstacleLayer'
+        observation_sources: scan
+        scan:
+          topic: /husky_mapping/scan
+          data_type: LaserScan
+          marking: true
+          clearing: true
+          obstacle_max_range: 5.0
+          raytrace_max_range: 6.0
+      inflation_layer:
+        inflation_radius: 0.70
+
+global_costmap:
+  global_costmap:
+    ros__parameters:
+      global_frame: learning_map
+      robot_base_frame: learning_base
+      footprint: '[[0.52, 0.38], [0.52, -0.38], [-0.52, -0.38], [-0.52, 0.38]]'
+      footprint_padding: 0.02
+      track_unknown_space: true
+      obstacle_layer:
+        scan:
+          topic: /husky_mapping/scan
+          obstacle_max_range: 5.0
+          raytrace_max_range: 6.0
+      inflation_layer:
+        inflation_radius: 0.70
+
+planner_server:
+  ros__parameters:
+    GridBased:
+      use_astar: true
+      allow_unknown: false
+      tolerance: 0.12
+
+behavior_server:
+  ros__parameters:
+    global_frame: learning_odom
+    robot_base_frame: learning_base
+    max_rotational_vel: 0.55
+    min_rotational_vel: 0.12
+    rotational_acc_lim: 0.8
+
+velocity_smoother:
+  ros__parameters:
+    feedback: OPEN_LOOP
+    odom_topic: /a200_0000/platform/odom
+    max_velocity: [0.22, 0.0, 0.55]
+    min_velocity: [-0.12, 0.0, -0.55]
+    max_accel: [0.5, 0.0, 0.8]
+    max_decel: [-0.5, 0.0, -0.8]
+    velocity_timeout: 0.4

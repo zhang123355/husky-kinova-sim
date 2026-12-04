@@ -1,0 +1,113 @@
+{
+    "version": "2.0.0",
+    "options": {"cwd": "${workspaceFolder}"},
+    "presentation": {"panel": "dedicated"},
+    "tasks": [
+        {
+            "label": "安装 Clearpath 官方仿真依赖",
+            "type": "process",
+            "command": "/bin/bash",
+            "args": ["./launch.sh", "install"],
+            "problemMatcher": []
+        },
+        {
+            "label": "启动 Husky + Kinova Gazebo",
+            "type": "process",
+            "command": "/bin/bash",
+            "args": ["./launch.sh", "sim"],
+            "problemMatcher": [],
+            "group": {"kind": "build", "isDefault": true}
+        },
+        {
+            "label": "启动 Kinova MoveIt",
+            "type": "process",
+            "command": "/bin/bash",
+            "args": ["./launch.sh", "moveit"],
+            "problemMatcher": []
+        },
+        {
+            "label": "打开 Kinova 规划界面 RViz",
+            "type": "process",
+            "command": "/bin/bash",
+            "args": ["./launch.sh", "rviz"],
+            "problemMatcher": []
+        },
+        {
+            "label": "运行 Kinova 货架抓取",
+            "type": "process",
+            "command": "/bin/bash",
+            "args": ["./launch.sh", "pick"],
+            "problemMatcher": []
+        },
+        {
+            "label": "运行雷达与深度相机抓放",
+            "type": "process",
+            "command": "/bin/bash",
+            "args": ["./launch.sh", "sense_pick"],
+            "problemMatcher": []
+        },
+        {
+            "label": "安装 SLAM 建图依赖",
+            "type": "process",
+            "command": "/bin/bash",
+            "args": ["./launch.sh", "install_mapping"],
+            "problemMatcher": []
+        },
+        {
+            "label": "启动 SLAM 建图与点云",
+            "type": "process",
+            "command": "/bin/bash",
+            "args": ["./launch.sh", "mapping"],
+            "problemMatcher": []
+        },
+        {
+            "label": "查看深度点云",
+            "type": "process",
+            "command": "/bin/bash",
+            "args": ["./launch.sh", "cloud"],
+            "problemMatcher": []
+        },
+        {
+            "label": "保存 SLAM 地图",
+            "type": "process",
+            "command": "/bin/bash",
+            "args": ["./launch.sh", "save_map"],
+            "problemMatcher": []
+        },
+        {
+            "label": "安装 Nav2 导航依赖",
+            "type": "process",
+            "command": "/bin/bash",
+            "args": ["./launch.sh", "install_navigation"],
+            "problemMatcher": []
+        },
+        {
+            "label": "启动已保存地图导航",
+            "type": "process",
+            "command": "/bin/bash",
+            "args": ["./launch.sh", "navigate"],
+            "problemMatcher": []
+        },
+        {
+            "label": "运行地图导航与自主抓放",
+            "type": "process",
+            "command": "/bin/bash",
+            "args": ["./launch.sh", "map_pick"],
+            "problemMatcher": []
+        },
+        {
+            "label": "一键启动完整地图抓放",
+            "type": "process",
+            "command": "/bin/bash",
+            "args": ["./launch.sh", "full"],
+            "problemMatcher": []
+        },
+        {
+            "label": "一键启动隔壁房间寻物",
+            "type": "process",
+            "command": "/bin/bash",
+            "args": ["./launch.sh", "room_search"],
+            "problemMatcher": []
+        }
+    ]
+}

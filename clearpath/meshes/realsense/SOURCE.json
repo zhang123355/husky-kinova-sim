@@ -1,0 +1,7 @@
+{
+  "repository": "https://github.com/realsenseai/realsense-ros",
+  "commit": "960306819f45006ca3f903aa046bed32c509679a",
+  "mesh": "realsense2_description/meshes/d435.dae",
+  "sha256": "42f3b66f47a1f8f425a2e4dc07c1d9c283183167d8441f520a15623d98f9bf78",
+  "license": "Apache-2.0"
+}
