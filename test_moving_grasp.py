@@ -13,18 +13,89 @@ import struct
 from xml.etree import ElementTree as ET
 
 import numpy as np
+from action_msgs.msg import GoalStatus
 from scipy.spatial.transform import Rotation
+from base_navigation import DockStartBlocked
 from moving_grasp import (MovingGrasp, GRIP_PADS, longitudinal_integral, reverse_stand_envelope,
                           insertion_target, rolling_entry_geometry, rebased_phase_time, home_alignment_ready)
 from mapping_sensors import MappingSensors
 from room_search import RoomSearch, lane_corridor_free, lane_merge_poses
-from pick_carton import ARM_JOINTS, APPROACH_SEED, BASE, CartonPick, PregraspUnavailable, MODEL, GRIPPER_JOINT, side_grasp_pose
+from pick_carton import (ARM_JOINTS, APPROACH_SEED, BASE, CartonPick, IncompleteCartesianPath,
+                         PregraspUnavailable, MODEL, GRIPPER_JOINT, YELLOW, side_grasp_pose)
 from workcell_perception import GreenBlockFeedback, JointChain, compose, relative, simulation_robot, green_top_center, WristCameraPoses, camera_look_at_flange, wrist_camera_mount
 
 ROOT = Path(__file__).resolve().parent
 
 
 class MovingGraspTests(unittest.TestCase):
+    def test_full_return_replans_with_nav2_after_local_exit_is_blocked(self):
+        from geometry_msgs.msg import PoseStamped
+
+        steps = []
+        pose = PoseStamped()
+        pose.pose.orientation.w = 1.
+        home = SimpleNamespace(pose=pose)
+        dock = object()
+
+        def blocked(_target, guard):
+            guard()
+            raise DockStartBlocked('返程转向空间不足', None)
+
+        def navigate(_navigator, goal, _description, *, guard, **_kwargs):
+            self.assertIs(goal, home)
+            guard()
+            steps.append('Nav2')
+            return SimpleNamespace(status=GoalStatus.STATUS_SUCCEEDED)
+
+        node = SimpleNamespace(
+            get_logger=lambda: SimpleNamespace(info=lambda _: None, warning=lambda _: None),
+            move_to_arm_joints=lambda *_args: None,
+            require_valid_carry_state=lambda _: None,
+            perception=SimpleNamespace(flange=SimpleNamespace(pose=lambda _: object())),
+            require_stowed_arm=lambda _: None,
+            wait_for_base_feedback=lambda **_kwargs: None,
+            back_out_to_staging=lambda _dock, _guard: steps.append('倒出'),
+            clear_rack_for_return=blocked,
+            measured_base=lambda: (np.zeros(2), 0.),
+            map_from_odom=lambda: (np.zeros(3), Rotation.identity()),
+            update_workcell_geometry=lambda: None,
+            navigation_boxes=lambda: [],
+            get_clock=lambda: SimpleNamespace(now=lambda: SimpleNamespace(to_msg=lambda: pose.header.stamp)),
+            set_nav_drive=steps.append,
+            navigator=object(),
+            send_goal=navigate,
+            send_base_speed=lambda: None,
+            cancel_active_navigation=lambda: None,
+            confirm_return_pose=lambda _target, _guard: steps.append('复核'),
+        )
+        CartonPick.return_to_start(node, home, dock)
+        self.assertEqual(steps, ['倒出', True, 'Nav2', False, '复核'])
+
+    def test_incomplete_pick_approach_retracts_before_requesting_another_dock(self):
+        positions = []
+
+        def straight(target, description, **_kwargs):
+            positions.append(target[0])
+            if description.startswith('沿水平方向'):
+                raise IncompleteCartesianPath('水平方向轨迹不完整')
+
+        node = SimpleNamespace(
+            map_navigation=True,
+            perception=None,
+            item=YELLOW,
+            poses={},
+            record_workcell=lambda: None,
+            move_to_tool_pose=lambda *_args, **_kwargs: None,
+            confirm_tool=lambda *_args, **_kwargs: None,
+            move_straight=straight,
+            get_logger=lambda: SimpleNamespace(info=lambda _message: None),
+        )
+        target = np.array([.70, 0., .50]), Rotation.identity()
+        with self.assertRaises(PregraspUnavailable):
+            CartonPick.pick_current_item(node, observed_target=target)
+        self.assertEqual(len(positions), 3)
+        np.testing.assert_allclose(positions[2] - positions[0], [0., 0., .10], atol=1e-8)
+
     def test_home_rechecks_heading_after_amcl_updates_during_turn(self):
         heading = 12.
         turn_commands = []

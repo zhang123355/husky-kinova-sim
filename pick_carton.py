@@ -2464,7 +2464,15 @@ class CartonPick(Node):
         except ArmPlanUnavailable as exc:
             raise PregraspUnavailable(str(exc)) from exc
         self.confirm_tool(approach, '预抓取', tolerance=0.012, simulated=True)
-        self.move_straight(grasp, f'沿水平方向接近{label}')
+        try:
+            self.move_straight(grasp, f'沿水平方向接近{label}')
+        except IncompleteCartesianPath as exc:
+            if not self.map_navigation:
+                raise
+            # 水平接近未执行。先沿已到达的预抓取线抬回桌面上方，再换取料位。
+            self.move_straight(clearance, '水平接近失败后抬回预抓取上方', simulated=True)
+            self.confirm_tool(clearance, '换取料位前抬回预抓取上方', tolerance=.012, simulated=True)
+            raise PregraspUnavailable(str(exc)) from exc
         self.confirm_tool(grasp, '侧向抓取')
         if np.linalg.norm(self.poses[self.item][0] - carton) > 0.008:
             raise RuntimeError('接近时纸箱发生明显位移，已停止闭合。')
@@ -2610,7 +2618,12 @@ class CartonPick(Node):
         point, rotation = goal.pose.pose.position, goal.pose.pose.orientation
         target = np.array([point.x, point.y, point.z]), Rotation.from_quat(
             [rotation.x, rotation.y, rotation.z, rotation.w])
-        self.clear_rack_for_return(target, arm_stowed)
+        try:
+            self.clear_rack_for_return(target, arm_stowed)
+            local_exit = True
+        except (DockUnavailable, DockAdvanceBlocked, LidarMotionBlocked) as exc:
+            local_exit = False
+            self.get_logger().warning(f'{exc} 由 Nav2 使用实时代价地图重新规划整个返程。')
         self.wait_for_base_feedback(require_arm=True)
 
         def base_pose():
@@ -2622,7 +2635,8 @@ class CartonPick(Node):
         self.update_workcell_geometry()
         obstacles = DockFrame(np.zeros(2), 0.).obstacles(self.navigation_boxes())
         returned_locally = False
-        if math.dist(position, local_goal[:2]) <= 1.25 and clear_segment(position, local_goal[:2], obstacles):
+        if (local_exit and math.dist(position, local_goal[:2]) <= 1.25
+                and clear_segment(position, local_goal[:2], obstacles)):
             self.get_logger().info('起点附近的通道可通行，低速精停。')
             try:
                 self.follow_grid_waypoint(base_pose, local_goal[:2], obstacles, .025, motion_scale=.50)
