@@ -28,6 +28,29 @@ ROOT = Path(__file__).resolve().parent
 
 
 class MovingGraspTests(unittest.TestCase):
+    def test_placement_feedback_reports_the_object_in_the_measured_base_frame(self):
+        item = np.array([3., 2., .5]), Rotation.identity()
+        fixture = np.array([2., 2., .48]), Rotation.identity()
+        model = np.array([3., 1., .1]), Rotation.from_euler('z', np.pi / 2)
+        base = np.array([.1, 0., 0.]), Rotation.identity()
+
+        def transform(name, pose):
+            p, q = pose[0], pose[1].as_quat()
+            return SimpleNamespace(
+                child_frame_id=name,
+                transform=SimpleNamespace(translation=SimpleNamespace(x=p[0], y=p[1], z=p[2]),
+                                          rotation=SimpleNamespace(x=q[0], y=q[1], z=q[2], w=q[3])),
+            )
+
+        node = SimpleNamespace(sensor_grip=None, placement_check=(YELLOW, 'rack', (np.zeros(3), Rotation.identity())),
+                               get_clock=lambda: SimpleNamespace(now=lambda: SimpleNamespace(nanoseconds=10**9)))
+        poses = ((YELLOW, item), ('rack', fixture), (MODEL, model), (BASE, base))
+        CartonPick.on_validation_feedback(node, SimpleNamespace(transforms=[transform(*pose) for pose in poses]))
+        stamp, shelf_relative, base_relative = node.placement_feedback
+        self.assertEqual(stamp, 1.)
+        np.testing.assert_allclose(shelf_relative[0], [1., 0., .02], atol=1e-8)
+        np.testing.assert_allclose(base_relative[0], [.9, 0., .4], atol=1e-8)
+
     def test_full_return_replans_with_nav2_after_local_exit_is_blocked(self):
         from geometry_msgs.msg import PoseStamped
 

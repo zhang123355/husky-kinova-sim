@@ -332,7 +332,7 @@ class CartonPick(Node):
         names = {self.item, MODEL, FLANGE} if tracking else set()
         if self.placement_check is not None:
             item, fixture, local_surface = self.placement_check
-            names.update((item, fixture))
+            names.update((item, fixture, MODEL, BASE))
         observed = {}
         for pose in message.transforms:
             if pose.child_frame_id not in names or pose.child_frame_id in observed:
@@ -348,7 +348,11 @@ class CartonPick(Node):
             self.grasp_feedback = now, grip
         if self.placement_check is not None and {item, fixture} <= observed.keys():
             surface = compose(observed[fixture], local_surface)
-            self.placement_feedback = now, relative(surface, observed[item])
+            base_pose = None
+            if {MODEL, BASE} <= observed.keys():
+                base = compose(observed[MODEL], observed[BASE])
+                base_pose = relative(base, observed[item])
+            self.placement_feedback = now, relative(surface, observed[item]), base_pose
 
     def on_joints(self, message):
         self.joint_names = set(message.name[:len(message.position)])
@@ -1938,7 +1942,7 @@ class CartonPick(Node):
             verified = not final or recent
             inside = np.all(reach <= half_surface) and abs(bottom) <= 0.004
             if self.placement_feedback is not None:
-                stamp, relative_pose = self.placement_feedback
+                stamp, relative_pose, _ = self.placement_feedback
                 if stamp >= opening_sim and -.003 <= now - stamp <= .18:
                     # Use the sensed simulation pose for acceptance, including when the fingers occlude the tag.
                     reach, bottom = carton_bounds_in_frame((np.zeros(3), Rotation.identity()), relative_pose, dimensions)
@@ -1960,7 +1964,9 @@ class CartonPick(Node):
         except RuntimeError as exc:
             raise RuntimeError(f'{exc} {placement_detail}') from exc
         if self.perception is not None and self.placement_feedback is not None:
-            self.record_released_carton(pose=compose(surface, self.placement_feedback[1]))
+            _, shelf_relative, base_relative = self.placement_feedback
+            # 使用同帧底盘与物块位姿，避免把货架估计误差带入 MoveIt 的退爪碰撞模型。
+            self.record_released_carton(pose=compose(surface, shelf_relative), base_pose=base_relative)
         elif self.perception is not None:
             now = self.get_clock().now().nanoseconds / 1e9
             recent = (self.perception.visible(self.item, now)
@@ -2042,14 +2048,15 @@ class CartonPick(Node):
         finally:
             self.apply_scene(allowed_collisions=original)
 
-    def record_released_carton(self, *, pose=None):
+    def record_released_carton(self, *, pose=None, base_pose=None):
         if self.carton_attached:
             self.apply_scene(attached=[AttachedCollisionObject(link_name=FLANGE, object=CollisionObject(
                 id=self.item, operation=CollisionObject.REMOVE))])
             self.carton_attached = False
             self.target_removed = True
-        self.apply_scene(objects=[collision_box(self.item, self.items[self.item][1],
-                                               relative(self.poses[BASE], self.poses[self.item] if pose is None else pose))])
+        if base_pose is None:
+            base_pose = relative(self.poses[BASE], self.poses[self.item] if pose is None else pose)
+        self.apply_scene(objects=[collision_box(self.item, self.items[self.item][1], base_pose)])
         self.target_removed = False
 
     def confirm_tool(self, target, description, tolerance=0.006, *, joint_targets=None, simulated=False):
